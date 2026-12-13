@@ -1,0 +1,84 @@
+/* KTDH KPI modules (ktdh/*.js): shared by ktdh.html and the Financial Controller dashboard */
+/* this page has no sidebar: content runs full width under the topbar */
+/* each section is one card holding its KPI cards (same look as the dashboard sections) */
+.ktdh-src { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 4px; background: #e6edf9;
+      color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: .3px; vertical-align: 1px; }
+.ktdh-src-own { background: #e3f2ea; color: #15803D; }
+/* hover: card turns navbar blue with white text, lifts with a shadow */
+/* KIGS section inside the popup: chart on top, table below, no view toggle or repeated title */
+/* KTDH KPI modules (ktdh/*.js) inside the popup */
+.ktdh-detail .controls { border: none; border-radius: 0; padding: 0 0 14px; margin-bottom: 4px; border-bottom: 1px solid var(--border); align-items: center; }
+.ktdh-detail .panel { border: none; border-radius: 0; padding: 18px 0 0; margin-top: 16px; border-top: 1px solid var(--border); background: none; }
+.ktdh-detail .panel:first-of-type { border-top: none; margin-top: 0; }
+.ktdh-detail .table th, .ktdh-detail .table td { text-align: center; }
+.ktdh-detail .table thead th { position: sticky; top: 0; background: #fff; z-index: 1; }
+.ktdh-detail td.pos { color: #15803D; font-weight: 700; }
+.ktdh-detail td.mid { color: #a06d00; font-weight: 700; }
+.ktdh-detail td.neg { color: #b42318; font-weight: 700; }
+.ktdh-grp { cursor: pointer; }
+.ktdh-grp .grp-hit { fill: transparent; }
+.ktdh-grp:hover .grp-hit, .ktdh-grp.sel .grp-hit { fill: #eef3fc; }
+.recon-svg .xtick.sel { fill: var(--accent); font-weight: 700; }
+.recon-svg .ktdh-na { fill: #9aa3b5; }
+.status-filter.f-notdue { border-color: #cfd5e0; color: #5b6477; }
+.status-filter.on.f-notdue { background: #6b7489; border-color: #6b7489; color: #fff; }
+.gf-status { margin: 0 0 10px; }
+.gf-cards.lit-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.recon-svg .ne-line { fill: none; stroke: #d64545; stroke-width: 2.5; }
+.recon-svg .ne-area { fill: rgba(214, 69, 69, 0.08); }
+.recon-svg .ne-dot { fill: #fff; stroke: #d64545; stroke-width: 2.5; }
+.recon-svg .ne-val { font-size: 12px; font-weight: 700; fill: #b42318; text-anchor: middle; }
+.ne-chart.animate .ne-line { stroke-dasharray: 1600; animation: drawLine 1.4s ease-out both; }
+.ne-chart.animate .ne-dot, .ne-chart.animate .ne-val, .ne-chart.animate .ne-area { animation: reconFade 1.4s ease-out both; }
+/* PPR donut */
+.gf-cards.ppr-cards { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.ppr-slice { cursor: pointer; transition: opacity .2s; }
+.ppr-slice.dim { opacity: .35; }
+.recon-svg .ppr-in { fill: #fff; font-size: 13px; font-weight: 700; text-anchor: middle; }
+.recon-svg .ppr-total { font-size: 17px; font-weight: 700; fill: #111a33; text-anchor: middle; }
+.recon-svg .ppr-sub { font-size: 12px; fill: #6b7894; text-anchor: middle; }
+.recon-svg .ppr-leg { fill: #f7f9fd; stroke: #e1e7f0; }
+.recon-svg .ppr-leg.sel { stroke: var(--accent); stroke-width: 1.5; }
+.ppr-slice:hover .ppr-leg { fill: #eef3fc; }
+.recon-svg .ppr-lname { font-size: 12px; font-weight: 700; fill: #111a33; }
+.recon-svg .ppr-lnote { font-size: 10px; fill: #6b7894; }
+.recon-svg .ppr-lval { font-size: 13px; font-weight: 700; fill: #111a33; text-anchor: end; }
+.ppr-chart.animate .ppr-slice { animation: reconFade .9s ease-out both; }
+.ppr-prob { display: inline-block; width: 70px; height: 8px; background: #e8edf5; border-radius: 4px; margin-right: 8px; vertical-align: 1px; overflow: hidden; }
+.ppr-prob i { display: block; height: 100%; }
+.ne-key i { border-top: 2.5px solid #d64545 !important; }
+.status-filter.f-appeal { border-color: #e0b3ba; color: #7a1020; }
+.status-filter.on.f-appeal { background: #7a1020; border-color: #7a1020; color: #fff; }
+/* advance tax: horizontal progress bars by quarter */
+.gf-cards.at-cards { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.at-chart { padding: 4px 0; }
+.at-q { display: grid; grid-template-columns: 150px 1fr; gap: 16px; align-items: center; padding: 10px 8px; border-radius: 8px; cursor: pointer; }
+.at-q:hover, .at-q.sel { background: #eef3fc; }
+.at-label b { display: block; font-size: 16px; color: #111a33; }
+.at-label span { font-size: 12px; color: #6b7894; }
+.at-q.sel .at-label b { color: var(--accent); }
+.at-row { display: grid; grid-template-columns: 28px 1fr 48px; gap: 10px; align-items: center; margin: 4px 0; }
+.at-yr { font-size: 11px; font-weight: 700; color: #6b7894; }
+.at-track { position: relative; height: 16px; background: #e8edf5; border-radius: 8px; overflow: hidden; }
+.at-track i { display: block; height: 100%; border-radius: 8px; transition: width .8s ease; }
+.at-chart.animate .at-track i { animation: atGrow 1s ease-out both; }
+@keyframes atGrow { from { width: 0 !important; } }
+.at-na { position: absolute; left: 10px; top: 0; font-size: 11px; line-height: 16px; color: #6b7894; }
+.at-val { font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
+.at-axis { display: grid; grid-template-columns: 204px 1fr 58px; padding: 0 8px; margin-top: 4px; }
+.at-axis div { position: relative; height: 16px; }
+.at-axis i { position: absolute; transform: translateX(-50%); font-style: normal; font-size: 11px; color: #6b7894; }
+.gf-more { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; }
+.gf-more .hint { margin-right: 6px; }
+.gf-cards { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin: 16px 0 4px; }
+@media (max-width: 1100px) { .gf-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ktdh-detail .kpi { background: #f7f9fd; border: 1px solid var(--border); border-top: 3px solid var(--accent); padding: 14px 16px; }
+.ktdh-detail .kpi .kpi-value { font-size: 22px; }
+.ktdh-detail .kpi.comp-ok { border-top-color: #15803D; }
+.ktdh-detail .kpi.comp-warn { border-top-color: #e9a800; }
+.ktdh-detail .kpi.comp-bad { border-top-color: #d64545; }
+.status.s-notdue { background: #eef1f6; color: #5b6477; }
+.gf-clear { margin-left: 8px; padding: 2px 10px; font-size: 12px; }
+.ktdh-up { color: #15803D; }
+.ktdh-down { color: #b42318; }
+.ktdh-empty { text-align: center; color: #6b7894; padding: 24px !important; }

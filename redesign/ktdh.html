@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    // sign-in required: send to the login page if this session is not signed in
+    if (sessionStorage.getItem("utpAuth") !== "1") location.replace("auth/login.html");
+    else if (!sessionStorage.getItem("utpRole")) location.replace("auth/roles.html");
+  </script>
+  <script src="config.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unified Tax Platform</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="ktdh/ktdh.css">
+  <style>
+    body { display: block; }
+    .ktdh-main { padding: 0 28px 28px; }
+    .ktdh-section { margin-top: 24px; background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      border-top: 3px solid var(--accent); padding: 22px 24px 24px; }
+    .ktdh-section-title { font-size: 18px; margin-bottom: 16px; }
+    .ktdh-card[hidden] { display: none; }
+    .ktdh-none { padding: 6px 2px; }
+    .ktdh-section .kpi { background: #f7f9fd; border: 1px solid var(--border); border-top: 3px solid var(--accent); }
+    .ktdh-card { cursor: pointer; }
+    .ktdh-modal-box { width: min(1000px, 94vw); }
+    .ktdh-modal-chart { margin-bottom: 18px; }
+    .ktdh-modal-box { width: min(1200px, 96vw); }
+    .ktdh-card:hover .ktdh-up, .ktdh-card:hover .ktdh-down { color: #fff; }
+    #ktdhModalSection .section-block { margin: 0; border: none; padding: 0; box-shadow: none; background: none; }
+    #ktdhModalSection .section-title { display: none; }
+    #ktdhModalSection .control:has(> .seg[id$="ViewToggle"]) { display: none; }
+    #ktdhModalSection [id$="ChartView"], #ktdhModalSection [id$="TableView"] { display: block !important; }
+    .ktdh-placeholder { height: 280px; display: flex; align-items: center; justify-content: center; border: 2px dashed var(--border);
+      border-radius: 10px; color: #6b7894; font-size: 14px; background: #f7f9fd; }
+    .ktdh-card { transition: background-color .3s ease, border-color .3s ease, box-shadow .3s ease, transform .3s ease; }
+    .ktdh-card * { transition: color .3s ease, background-color .3s ease, border-color .3s ease; }
+    .ktdh-section .ktdh-card:hover, .ktdh-section .ktdh-card:focus-visible {
+      background: var(--sidebar); border-color: var(--sidebar); border-top-color: #fff;
+      box-shadow: 0 10px 24px rgba(0, 51, 141, 0.28); transform: translateY(-3px); outline: none;
+    }
+    .ktdh-card:hover *, .ktdh-card:focus-visible * { color: #fff !important; }
+    .ktdh-card:hover .ktdh-src, .ktdh-card:focus-visible .ktdh-src { background: rgba(255,255,255,0.18); }
+  </style>
+</head>
+<body>
+  <!-- Topbar: same as index.html -->
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-logo" viewBox="-0.065080 0.153079 80.818107 32.168199" role="img" aria-label="KPMG"><path fill="#fff" d="m 62.74202,0.20119 0,16.00227 -0.20416,0.16862 -0.20416,0.16862 -0.19566,0.17706 -0.18715,0.17705 -0.17864,0.17705 -0.17864,0.18549 -0.17013,0.18548 -0.17014,0.18549 0,-17.42713 -17.88969,0 0,14.56898 -1.48018,0 0,-14.56898 -17.88969,0 0,14.59427 -1.48018,0 0,-14.59427 -17.88969,0 0,16.6346 -4.56813,15.08327 4.01519,0 2.0161,-6.67744 0.57846,0 3.33464,6.67744 4.84885,0 -3.23257,-6.67744 7.33282,0 -2.03311,6.67744 4.38098,0 2.00759,-6.66058 0.96977,0 0,-0.0169 1.37809,0 0.11059,0 8.27707,0 -1.93954,6.66059 4.42351,0 1.87999,-6.66059 1.99058,0 0.051,6.66059 3.70894,0 4.26189,-6.66059 2.79021,0 -1.44615,6.66059 4.35546,0 1.42063,-6.66059 2.51799,0 -0.017,0.3794 0.009,0.38783 0.017,0.37097 0.034,0.37097 0.0255,0.17705 0.0255,0.17706 0.034,0.17705 0.034,0.17706 0.0425,0.17705 0.0425,0.16862 0.051,0.16862 0.051,0.16863 0.0596,0.16862 0.0596,0.16019 0.068,0.16019 0.0681,0.15176 0.0766,0.16019 0.0766,0.15176 0.0851,0.14333 0.0851,0.15176 0.0936,0.14333 0.10208,0.1349 0.10209,0.14333 0.11058,0.12646 0.11059,0.1349 0.11059,0.12647 0.1276,0.12647 0.1276,0.11803 0.16163,0.1349 0.16163,0.1349 0.17013,0.12646 0.17864,0.11804 0.17865,0.11804 0.17864,0.1096 0.18715,0.0927 0.19565,0.10117 0.18715,0.0843 0.19566,0.0843 0.19565,0.0759 0.20416,0.0759 0.20416,0.0675 0.20417,0.059 0.20416,0.059 0.20416,0.0506 0.40832,0.0927 0.41684,0.0675 0.40832,0.059 0.40832,0.0506 0.39982,0.0337 0.39131,0.0169 0.3828,0.0169 0.36579,0 0.4934,-0.008 0.49339,-0.008 0.5019,-0.0253 0.50189,-0.0253 0.5019,-0.0422 0.5019,-0.0422 0.5019,-0.0506 0.5019,-0.059 0.5104,-0.0675 0.51041,-0.0759 0.5104,-0.0843 0.51041,-0.0843 0.5104,-0.0927 0.51041,-0.10117 0.5104,-0.10117 0.51891,-0.11804 1.51421,-6.04511 4.96794,0 0,-25.04043 -17.8897,0 z m -56.4593,24.41653 0.0255,-0.0927 0.0596,0.0927 -0.0851,0 z m 15.58437,-8.97072 -0.2552,0.85155 -2.38189,7.84094 -0.0936,0.27823 -7.82621,0 -0.60398,-1.28154 8.43019,-8.54072 -5.4188,0 -6.59273,7.03999 2.13519,-7.03999 -3.99817,0 0,-13.96193 16.60517,0 0,14.81347 z m 4.61916,6.62686 0,0 -0.1276,0.008 -0.11909,0.008 -0.1276,0.008 -0.13611,0 -0.17864,0 -0.15312,0 -0.14462,0.008 -0.13611,0 -1.06334,-0.008 0.49339,-1.80426 0.22968,-0.8937 0.56145,-2.09934 0.17864,0 0.18715,0 0.17864,-0.008 0.17014,0 0.82515,0 0.5019,0.008 0.45936,0.0169 0.20416,0.008 0.19566,0.0169 0.18715,0.0253 0.17013,0.0253 0.15312,0.0253 0.14462,0.0422 0.13611,0.0422 0.11909,0.0506 0.10208,0.0506 0.0936,0.0675 0.0851,0.0675 0.068,0.0843 0.0425,0.0675 0.034,0.0675 0.034,0.0759 0.0255,0.0843 0.017,0.0927 0.009,0.0927 0,0.10117 0,0.1096 -0.009,0.11804 -0.008,0.11803 -0.0255,0.1349 -0.0255,0.1349 -0.0766,0.28666 -0.0936,0.32038 -0.0936,0.2698 -0.10208,0.26136 -0.11058,0.2445 -0.1191,0.22764 -0.0596,0.10118 -0.0596,0.10117 -0.0681,0.10117 -0.0766,0.0927 -0.0766,0.0927 -0.0766,0.0843 -0.0851,0.0843 -0.0851,0.0759 -0.0936,0.0675 -0.0936,0.0759 -0.10208,0.059 -0.11059,0.0675 -0.11059,0.059 -0.11909,0.0506 -0.1191,0.0506 -0.1276,0.0422 -0.1361,0.0506 -0.14462,0.0337 -0.15312,0.0337 -0.15312,0.0337 -0.17014,0.0253 -0.17013,0.0253 -0.17864,0.0169 -0.18715,0.0169 z m 12.0966,2.34386 1.74389,-6.15472 0.0681,6.15472 -1.81194,0 z m 2.65411,-9.84755 -4.1513,0 -2.85826,9.84755 -4.4065,0 0.20416,-0.0843 0.20416,-0.0843 0.19566,-0.0843 0.19565,-0.0927 0.18715,-0.0927 0.17864,-0.10961 0.17865,-0.10117 0.17013,-0.10961 0.17014,-0.11803 0.16162,-0.11804 0.15313,-0.11803 0.15312,-0.1349 0.14461,-0.12647 0.13611,-0.14333 0.13611,-0.1349 0.1276,-0.15176 0.1276,-0.14332 0.1191,-0.1602 0.11058,-0.15176 0.11059,-0.16862 0.10208,-0.16862 0.0936,-0.16862 0.0936,-0.17706 0.0851,-0.18548 0.0851,-0.18549 0.0766,-0.18548 0.068,-0.19392 0.0681,-0.20234 0.051,-0.20235 0.0596,-0.20235 0.0425,-0.21921 0.0425,-0.21077 0.0596,-0.33725 0.051,-0.32038 0.034,-0.30352 0.0255,-0.28666 0.009,-0.28666 -0.009,-0.26136 -0.008,-0.26137 -0.034,-0.2445 -0.034,-0.22764 -0.0596,-0.22764 -0.0596,-0.21078 -0.0851,-0.20235 -0.0936,-0.19391 -0.10208,-0.19392 -0.11909,-0.17705 -0.13611,-0.16862 -0.11059,-0.11804 -0.11059,-0.11803 -0.11909,-0.10118 -0.1276,-0.0927 -0.13611,-0.0927 -0.13611,-0.0843 -0.14461,-0.0759 -0.14462,-0.0675 -0.15312,-0.0675 -0.15312,-0.0506 -0.16163,-0.0506 -0.16163,-0.0506 -0.17013,-0.0422 -0.17014,-0.0337 -0.17013,-0.0337 -0.17865,-0.0253 -0.36579,-0.0506 -0.36579,-0.0253 -0.37429,-0.0253 -0.38281,-0.008 -0.7656,0 -0.7571,0 -0.23819,0 -0.42534,0 -0.52742,0 -0.58697,0 -0.56995,0 -0.48488,0 -0.34027,0 -0.1276,0 0,-13.93664 16.60517,0 0,13.93664 z m 10.089,9.84755 -2.49247,0 3.77699,-5.90179 -1.28452,5.90179 z m 9.28087,-9.56933 -0.009,3.41461 -0.21267,0.29509 -0.19566,0.30352 -0.19565,0.30352 -0.17864,0.30352 -0.17014,0.30352 -0.17013,0.31195 -0.14462,0.30352 -0.14461,0.30352 -0.13611,0.29509 -0.11909,0.30352 -0.1191,0.29509 -0.10208,0.28666 -0.0936,0.28665 -0.0851,0.27823 -0.0766,0.2698 -0.0681,0.26979 -0.0425,0.17706 -0.0425,0.18548 -0.0425,0.17706 -0.034,0.18548 -0.034,0.17705 -0.0255,0.17706 -0.0255,0.17705 -0.017,0.18549 -2.44144,0 2.08416,-9.82226 -7.02658,-0.008 -6.28649,9.83069 -0.45936,0 0,-23.78419 16.61368,0 0,14.21486 z m 9.5786,13.59097 -0.34878,0.059 -0.35728,0.0506 -0.35729,0.0506 -0.34877,0.0422 -0.34878,0.0337 -0.34878,0.0253 -0.34027,0.0169 -0.34027,0 -0.22117,0 -0.22118,-0.008 -0.21267,-0.0169 -0.21266,-0.0253 -0.20417,-0.0337 -0.19565,-0.0337 -0.19566,-0.0422 -0.18714,-0.0506 -0.17865,-0.059 -0.17864,-0.059 -0.17013,-0.0759 -0.16163,-0.0759 -0.16163,-0.0927 -0.15312,-0.0927 -0.14462,-0.10117 -0.1361,-0.10118 -0.13611,-0.11803 -0.1191,-0.12647 -0.11909,-0.12647 -0.11059,-0.14333 -0.10208,-0.14332 -0.0936,-0.1602 -0.0851,-0.16019 -0.0851,-0.16862 -0.0681,-0.17705 -0.0596,-0.19392 -0.051,-0.19391 -0.051,-0.20235 -0.034,-0.21078 -0.0255,-0.21921 -0.017,-0.22764 -0.009,-0.23607 7.74114,0 -0.85067,3.39774 z m 9.81679,-4.02164 -4.18532,0 0.68904,-2.74855 -8.38765,0 -0.68905,2.74855 -4.05772,0 0,-0.56489 0.051,-0.23607 0.0425,-0.23607 0.051,-0.25294 0.051,-0.25293 0.0766,-0.27823 0.0766,-0.27822 0.0851,-0.27823 0.0936,-0.2698 0.10208,-0.26979 0.11059,-0.2698 0.11909,-0.26136 0.1191,-0.26137 0.13611,-0.26136 0.1361,-0.2445 0.14462,-0.25294 0.16163,-0.23607 0.16163,-0.23607 0.16162,-0.22764 0.17865,-0.21921 0.18714,-0.21078 0.19566,-0.20235 0.19566,-0.18548 0.21266,-0.18548 0.21267,-0.17706 0.22118,-0.16019 0.23819,-0.15176 0.23819,-0.1349 0.24669,-0.12646 0.2552,-0.11804 0.26371,-0.10117 0.27222,-0.0843 0.28072,-0.0675 0.28923,-0.059 0.29774,-0.0422 0.30624,-0.0253 0.31475,-0.008 0.2467,0.008 0.24669,0.0169 0.2467,0.0337 0.23819,0.0506 0.11909,0.0337 0.11059,0.0337 0.11059,0.0337 0.10208,0.0506 0.10208,0.0422 0.10208,0.059 0.0936,0.059 0.0936,0.059 0.0851,0.0759 0.0851,0.0759 0.0766,0.0759 0.0766,0.0927 0.0681,0.0843 0.0596,0.10117 0.051,0.1096 0.051,0.10961 0.0425,0.11804 0.034,0.12646 0.0255,0.12647 0.0255,0.14333 0.009,0.14333 0,0.15176 0,0.16019 -0.017,0.16862 5.00197,0 0.0766,-0.34568 0.0681,-0.39626 0.034,-0.21078 0.017,-0.22764 0.017,-0.22764 0,-0.23607 -0.008,-0.2445 -0.0255,-0.25293 -0.0255,-0.11804 -0.017,-0.12647 -0.034,-0.12646 -0.034,-0.12647 -0.0425,-0.1349 -0.0425,-0.12646 -0.051,-0.12647 -0.0596,-0.12647 -0.0596,-0.12647 -0.0766,-0.12646 -0.0766,-0.12647 -0.0851,-0.12647 -0.10208,-0.13489 -0.11059,-0.12647 -0.11059,-0.12647 -0.11909,-0.11803 -0.1276,-0.11804 -0.13611,-0.1096 -0.13611,-0.10118 -0.14461,-0.10117 -0.15313,-0.10117 -0.15312,-0.0843 -0.16162,-0.0843 -0.17014,-0.0843 -0.17013,-0.0759 -0.17865,-0.0759 -0.18715,-0.0675 -0.18714,-0.0675 -0.18715,-0.059 -0.20416,-0.0506 -0.19566,-0.0506 -0.21267,-0.0506 -0.21267,-0.0422 -0.21267,-0.0422 -0.22117,-0.0337 -0.22968,-0.0253 -0.46787,-0.0506 -0.47638,-0.0422 -0.5019,-0.0169 -0.51041,-0.008 -0.3828,0.008 -0.39982,0.008 -0.41683,0.0253 -0.43384,0.0337 -0.45086,0.0506 -0.45936,0.059 -0.46787,0.0759 -0.47638,0.10117 -0.23819,0.0506 -0.2467,0.059 -0.23819,0.0675 -0.24669,0.0675 -0.2467,0.0759 -0.24669,0.0843 -0.2467,0.0843 -0.23819,0.0927 -0.24669,0.10117 -0.2467,0.10961 -0.23819,0.1096 -0.2467,0.11804 -0.23818,0.12646 -0.23819,0.1349 -0.23819,0.1349 -0.23819,0.15176 0,-14.92308 16.6307,0 0,23.78419 z"/></svg>
+      <span class="brand-text">Unified Tax Platform</span>
+    </div>
+    <div class="topbar-right">
+      <label class="filter">
+        <span>Jurisdiction</span>
+        <select id="jurisdictionFilter">
+          <option value="all">All jurisdictions</option>
+          <option value="central">Central</option>
+          <option value="MH">Maharashtra</option>
+          <option value="KA">Karnataka</option>
+          <option value="DL">Delhi</option>
+        </select>
+      </label>
+      <label class="filter">
+        <span>Entities</span>
+        <select id="entityFilter">
+          <option value="all">All entities</option>
+          <option value="E1">Entity 1</option>
+          <option value="E2">Entity 2</option>
+          <option value="E3">Entity 3</option>
+        </select>
+      </label>
+      <label class="filter">
+        <span>Tax type</span>
+        <select id="taxTypeFilter">
+          <option value="all">All tax types</option>
+          <option value="GST">GST</option>
+          <option value="TDS">TDS</option>
+          <option value="TCS">TCS</option>
+          <option value="Income tax">Income tax</option>
+        </select>
+      </label>
+      <label class="filter">
+        <span>Period</span>
+        <select id="periodFilter">
+          <option value="FY 2026-27">FY 2026-27</option>
+          <option value="Q3 FY 2026-27">Q3 FY 2026-27 (Oct – Dec)</option>
+          <option value="Nov 2026">Nov 2026</option>
+          <option value="FY 2025-26">FY 2025-26</option>
+        </select>
+      </label>
+    </div>
+    <!-- Hidden with the Financial Controller role for now:
+    <a class="screen-switch" href="personas/financial-controller/index.html" title="Go to the KIGS (GST) dashboard">Go to KIGS &rarr;</a>
+    -->
+    <div class="account-wrap">
+      <button class="account-btn" id="accountBtn" title="Account" aria-label="Account" aria-haspopup="true" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <circle cx="12" cy="8" r="4" fill="currentColor"/>
+        <path d="M4 20c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="currentColor"/>
+      </svg>
+    </button>
+      <div class="account-menu" id="accountMenu" hidden>
+        <div class="am-user"><b id="amUser">User</b><span id="amRole"></span></div>
+        <a class="am-item" href="auth/roles.html">Switch role</a>
+        <button class="am-item" id="signOutBtn" type="button">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="ktdh-main">
+    <section class="ktdh-section" id="complianceSection">
+      <h2 class="ktdh-section-title">Compliance Health</h2>
+      <div class="kpi-grid kpi-grid-4" id="complianceCards">
+          <div class="kpi ktdh-card" id="complianceCard1" data-tax="GST" role="button" tabindex="0">
+            <p class="kpi-label">GST Filing Compliance % (CY vs PY) <span class="ktdh-src ktdh-src-own" title="KTDH KPI">KTDH</span></p>
+            <p class="kpi-value">–</p>
+            <p class="kpi-sub">Returns filed on time · current year vs previous year</p>
+          <p class="kpi-more">View details &rarr;</p>
+</div>
+          <div class="kpi ktdh-card" id="complianceCard2" data-tax="TDS" role="button" tabindex="0">
+            <p class="kpi-label">TDS Filing Compliance % (CY vs PY) <span class="ktdh-src ktdh-src-own" title="KTDH KPI">KTDH</span></p>
+            <p class="kpi-value">–</p>
+            <p class="kpi-sub">Returns filed on time · current year vs previous year</p>
+          <p class="kpi-more">View details &rarr;</p>
+</div>
+          <div class="kpi ktdh-card" id="complianceCard3" data-tax="Income tax" role="button" tabindex="0">
+            <p class="kpi-label">Income Tax Filing Compliance % (CY vs PY) <span class="ktdh-src ktdh-src-own" title="KTDH KPI">KTDH</span></p>
+            <p class="kpi-value">–</p>
+            <p class="kpi-sub">Returns filed on time · current year vs previous year</p>
+          <p class="kpi-more">View details &rarr;</p>
+</div>
+          <div class="kpi ktdh-card" id="complianceCard4" data-tax="Income tax" role="button" tabindex="0">
+            <p class="kpi-label">TP Filing Compliance % (CY vs PY) <span class="ktdh-src ktdh-src-own" title="KTDH KPI">KTDH</span></p>
+            <p class="kpi-value">–</p>
+            <p class="kpi-sub">Returns filed on time · current year vs previous year</p>
+          <p class="kpi-more">View details &rarr;</p>
+</div>
+          <div class="kpi ktdh-card" id="complianceCard5" data-tax="Income tax" role="button" tabindex="0">
+            <p class="kpi-label">Advance Tax Payments (Installments) <span class="ktdh-src ktdh-src-own" title="KTDH KPI">KTDH</span></p>
+            <p class="kpi-value">–</p>
+            <p class="kpi-sub">Instalments paid vs due</p>
+          <p class="kpi-more">View details &rarr;</p>
+</div>
+      </div>
+    </section>
+
+    <section class="ktdh-section" id="riskSection">
+      <h2 class="ktdh-section-title">Risks &amp; Exposures</h2>
+      <div class="kpi-grid kpi-grid-4" id="riskCards">
+          <div class="kpi ktdh-card" id="riskCard1" data-tax="all" role="button" tabindex="0">
+            <p class="kpi-label">Overall Litigation Exposure <span class="ktdh-src ktdh-src-own" title="KTDH KPI">KTDH</span></p>
+            <p class="kpi-value">–</p>
+            <p class="kpi-sub">Across all tax types</p>
+          <p class="kpi-more">View details &rarr;</p>
+</div>
+          <div class="kpi ktdh-card" id="riskCard2" data-tax="GST" role="button" tabindex="0">
+            <p class="kpi-label">Net GST Exposure <span class="ktdh-src ktdh-src-own" title="KTDH KPI">KTDH</span></p>
+            <p class="kpi-value">–</p>
+            <p class="kpi-sub">Details to come</p>
+          <p class="kpi-more">View details &rarr;</p>
+</div>
+          <div class="kpi ktdh-card" id="riskCard3" data-tax="TDS" role="button" tabindex="0">
+            <p class="kpi-label">Net TDS Exposure <span class="ktdh-src ktdh-src-own" title="KTDH KPI">KTDH</span></p>
+            <p class="kpi-value">–</p>
+            <p class="kpi-sub">Details to come</p>
+          <p class="kpi-more">View details &rarr;</p>
+</div>
+          <div class="kpi ktdh-card" id="riskCard4" data-tax="Income tax" role="button" tabindex="0">
+            <p class="kpi-label">Net Income Tax Exposure <span class="ktdh-src ktdh-src-own" title="KTDH KPI">KTDH</span></p>
+            <p class="kpi-value">–</p>
+            <p class="kpi-sub">Details to come</p>
+          <p class="kpi-more">View details &rarr;</p>
+</div>
+          <div class="kpi ktdh-card" id="riskCard5" data-tax="Income tax" role="button" tabindex="0">
+            <p class="kpi-label">Net TP Exposure <span class="ktdh-src ktdh-src-own" title="KTDH KPI">KTDH</span></p>
+            <p class="kpi-value">–</p>
+            <p class="kpi-sub">Details to come</p>
+          <p class="kpi-more">View details &rarr;</p>
+</div>
+          <div class="kpi ktdh-card" id="riskCard6" data-tax="all" role="button" tabindex="0">
+            <p class="kpi-label">PPR Analysis (Probability of Prevailing) <span class="ktdh-src ktdh-src-own" title="KTDH KPI">KTDH</span></p>
+            <p class="kpi-value">–</p>
+            <p class="kpi-sub">Litigation risk assessment · likelihood of a favourable outcome</p>
+          <p class="kpi-more">View details &rarr;</p>
+</div>
+      </div>
+    </section>
+
+    <section class="ktdh-section" id="cashSection">
+      <h2 class="ktdh-section-title">Cash &amp; Working Capital</h2>
+      <div class="kpi-grid kpi-grid-4" id="cashCards">
+          <div class="kpi ktdh-card" id="cashCard1" data-tax="all" role="button" tabindex="0">
+            <p class="kpi-label">Overall Refunds Receivables (INR) <span class="ktdh-src ktdh-src-own" title="KTDH KPI">KTDH</span></p>
+            <p class="kpi-value">–</p>
+            <p class="kpi-sub">Details to come</p>
+          <p class="kpi-more">View details &rarr;</p>
+</div>
+          <div class="kpi ktdh-card" data-src="kigs" id="cashCard2" data-tax="GST" data-kigs="blockage" role="button" tabindex="0">
+            <p class="kpi-label">ITC Blocked – Top 20 Vendors <span class="ktdh-src" title="From the GST (KIGS) dashboard">KIGS</span></p>
+            <p class="kpi-value">–</p>
+            <p class="kpi-sub">Blocked ITC with ageing</p>
+            
+          <p class="kpi-more">View details &rarr;</p>
+</div>
+          <div class="kpi ktdh-card" data-src="kigs" id="cashCard3" data-tax="GST" data-kigs="util" role="button" tabindex="0">
+            <p class="kpi-label">ITC Utilisation Ratio <span class="ktdh-src" title="From the GST (KIGS) dashboard">KIGS</span></p>
+            <p class="kpi-value">–</p>
+            <p class="kpi-sub">ITC set off vs available</p>
+            
+          <p class="kpi-more">View details &rarr;</p>
+</div>
+          <div class="kpi ktdh-card" data-src="kigs" id="cashCard4" data-tax="GST" data-kigs="mv" role="button" tabindex="0">
+            <p class="kpi-label">ITC Movement <span class="ktdh-src" title="From the GST (KIGS) dashboard">KIGS</span></p>
+            <p class="kpi-value">–</p>
+            <p class="kpi-sub">Closing ITC balance</p>
+            
+          <p class="kpi-more">View details &rarr;</p>
+</div>
+          <div class="kpi ktdh-card" data-src="kigs" id="cashCard5" data-tax="GST" data-kigs="rcm" role="button" tabindex="0">
+            <p class="kpi-label">RCM Paid vs Claimed <span class="ktdh-src" title="From the GST (KIGS) dashboard">KIGS</span></p>
+            <p class="kpi-value">–</p>
+            <p class="kpi-sub">RCM paid but not yet claimed</p>
+            
+          <p class="kpi-more">View details &rarr;</p>
+</div>
+      </div>
+    </section>
+
+    <section class="ktdh-section" data-src="kigs" id="vendorSection">
+      <h2 class="ktdh-section-title">Vendor &amp; ITC Quality</h2>
+      <div class="kpi-grid kpi-grid-4" id="vendorCards">
+          <div class="kpi ktdh-card" data-src="kigs" id="vendorCard1" data-tax="GST" data-kigs="recon" role="button" tabindex="0">
+            <p class="kpi-label">Credits &amp; Reconciliation (GSTR-2B vs PR Match) <span class="ktdh-src" title="From the GST (KIGS) dashboard">KIGS</span></p>
+            <p class="kpi-value">–</p>
+            <p class="kpi-sub">Weighted match %</p>
+            
+          <p class="kpi-more">View details &rarr;</p>
+</div>
+          <div class="kpi ktdh-card" data-src="kigs" id="vendorCard2" data-tax="GST" data-kigs="comp" role="button" tabindex="0">
+            <p class="kpi-label">% ITC on Non-compliant Vendors <span class="ktdh-src" title="From the GST (KIGS) dashboard">KIGS</span></p>
+            <p class="kpi-value">–</p>
+            <p class="kpi-sub">ITC at risk from vendor filing</p>
+            
+          <p class="kpi-more">View details &rarr;</p>
+</div>
+          <div class="kpi ktdh-card" data-src="kigs" id="vendorCard3" data-tax="GST" data-kigs="vm" role="button" tabindex="0">
+            <p class="kpi-label">Vendor Master – GSTIN Status Changes <span class="ktdh-src" title="From the GST (KIGS) dashboard">KIGS</span></p>
+            <p class="kpi-value">–</p>
+            <p class="kpi-sub">Vendors whose GSTIN status changed</p>
+            
+          <p class="kpi-more">View details &rarr;</p>
+</div>
+          <div class="kpi ktdh-card" data-src="kigs" id="vendorCard4" data-tax="GST" data-kigs="txn" role="button" tabindex="0">
+            <p class="kpi-label">Transaction Categories in PR <span class="ktdh-src" title="From the GST (KIGS) dashboard">KIGS</span></p>
+            <p class="kpi-value">–</p>
+            <p class="kpi-sub">Tax cost of non-eligible purchases</p>
+            
+          <p class="kpi-more">View details &rarr;</p>
+</div>
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- KPI detail popup: chart on top, table below (content per KPI to come) -->
+  <div class="modal" id="ktdhModal" hidden>
+    <div class="modal-box ktdh-modal-box" role="dialog" aria-modal="true" aria-labelledby="ktdhModalTitle">
+      <div class="panel-head">
+        <h2 id="ktdhModalTitle"></h2>
+        <div class="modal-actions">
+          <button class="btn-close" id="ktdhModalClose" aria-label="Close">&times;</button>
+        </div>
+      </div>
+      <div class="modal-scroll">
+        <div id="ktdhModalPlaceholder">
+          <div class="ktdh-modal-chart" id="ktdhModalChart"></div>
+          <div class="table-scroll"><table class="table" id="ktdhModalTable"></table></div>
+        </div>
+        <div id="ktdhModalSection"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- KIGS KPI sections (own copies under ktdh/). Each one is moved into the popup when its card is clicked. -->
+  <div id="kigsStore" hidden>
+    <!-- inputs the KIGS modules read: GSTIN (all) and cost of funds -->
+    <select id="gstinFilter"><option value="all" selected>All GSTINs</option><option value="27AABCX1234F1Z5">MH</option><option value="29AABCX1234F1Z1">KA</option><option value="07AABCX1234F1Z9">DL</option></select>
+    <select id="fyFilter"><option>2026-27</option></select>
+    <input id="cofFilter" type="number" value="9.0">
+    <!-- the modules write their headline figures here; the KTDH cards copy them -->
+<div class="kpi-grid kpi-grid-4">
+        <!-- 1 -->
+        <a class="kpi kpi-link" href="#itc-blockage">
+          <p class="kpi-label">ITC Blocked – Top 20 Vendors <span class="kpi-info" tabindex="0" aria-label="About this KPI" data-tip="This KPI represents the top 20 vendors contributing to ITC blockage, along with an ageing analysis (0–30 to 180+ days) of the blocked credit.">i</span></p>
+          <p class="kpi-value" id="blkCardValue">₹ 1.84 Cr</p>
+          <div class="stack" id="blkCardStack"></div>
+          <div class="kpi-sub" id="blkCardSub"></div>
+          <p class="kpi-more">View details &rarr;</p>
+        </a>
+        <!-- 2 -->
+        <a class="kpi kpi-link" href="#itc-recon">
+          <p class="kpi-label">Credits &amp; Reconciliation (GSTR-2B vs PR Match (Weighted)) <span class="kpi-info" tabindex="0" aria-label="About this KPI" data-tip="This KPI shows how much of the ITC in your purchase register (PR) matches GSTR-2B, weighted by ITC value, split into exact, probable, mismatch, only-in-2B and only-in-PR buckets.">i</span></p>
+          <p class="kpi-value" id="reconCardValue">–</p>
+          <div class="meter"><i id="reconCardMeter" style="width:0%"></i></div>
+          <p class="kpi-sub" id="reconCardSub"></p>
+          <p class="kpi-more">View details &rarr;</p>
+        </a>
+        <!-- 3 -->
+        <a class="kpi kpi-link" href="#itc-txn">
+          <p class="kpi-label">Transaction Categories in PR <span class="kpi-info" tabindex="0" aria-label="About this KPI" data-tip="This KPI breaks down purchase register value by transaction category (input, input services, capital goods, non-eligible, RCM), with eligible ITC and the tax cost of non-eligible purchases.">i</span></p>
+          <p class="kpi-value" id="txnCardValue">–</p>
+          <div class="stack" id="txnCardStack"></div>
+          <div class="kpi-sub" id="txnCardSub"></div>
+          <p class="kpi-more">View details &rarr;</p>
+        </a>
+        <!-- 4 -->
+        <a class="kpi kpi-link" href="#itc-comp">
+          <p class="kpi-label">% ITC on Non-compliant Vendors <span class="kpi-info" tabindex="0" aria-label="About this KPI" data-tip="This KPI represents the share of ITC sitting with vendors who filed GSTR-1 late or have not filed, and the ITC at risk because of it.">i</span></p>
+          <p class="kpi-value" id="compCardValue">–</p>
+          <p class="kpi-delta down" id="compCardDelta"></p>
+          <p class="kpi-sub" id="compCardSub"></p>
+          <p class="kpi-more">View details &rarr;</p>
+        </a>
+        <!-- 5 -->
+        <a class="kpi kpi-link" href="#util-ratio">
+          <p class="kpi-label">ITC Utilisation Ratio <span class="kpi-info" tabindex="0" aria-label="About this KPI" data-tip="This KPI shows how much of the available ITC (opening + availed) was set off against output tax each month, as an average utilisation %.">i</span></p>
+          <p class="kpi-value" id="utilCardValue">–</p>
+          <div class="meter"><i id="utilCardMeter" style="width:0%"></i></div>
+          <p class="kpi-sub" id="utilCardSub"></p>
+          <p class="kpi-more">View details &rarr;</p>
+        </a>
+        <!-- 6 -->
+        <a class="kpi kpi-link" href="#util-movement">
+          <p class="kpi-label">ITC Movement (₹ Cr) <span class="kpi-info" tabindex="0" aria-label="About this KPI" data-tip="This KPI tracks the electronic credit ledger: opening ITC + ITC availed − ITC utilised = closing ITC for the year to date.">i</span></p>
+          <p class="kpi-value"><span id="mvCardValue">–</span> <span class="kpi-unit">closing</span></p>
+          <p class="kpi-more">View details &rarr;</p>
+        </a>
+        <!-- 7 -->
+        <a class="kpi kpi-link" href="#util-rcm">
+          <p class="kpi-label">RCM Paid vs Claimed <span class="kpi-info" tabindex="0" aria-label="About this KPI" data-tip="This KPI compares tax paid in cash under reverse charge (RCM) with the RCM ITC claimed back in GSTR-3B, and the unclaimed difference.">i</span></p>
+          <p class="kpi-value"><span id="rcmCardValue">–</span> <span class="kpi-unit">paid</span></p>
+          <p class="kpi-sub" id="rcmCardSub"></p>
+          <p class="kpi-delta down" id="rcmCardDelta"></p>
+          <p class="kpi-more">View details &rarr;</p>
+        </a>
+        <!-- 8 -->
+        <a class="kpi kpi-link" href="#itc-vm">
+          <p class="kpi-label">Vendor Master – GSTIN Status Changes <span class="kpi-info" tabindex="0" aria-label="About this KPI" data-tip="This KPI shows vendors whose GSTIN status changed this month (active, suspended, cancelled or not found) out of all vendors in the master.">i</span></p>
+          <p class="kpi-value" id="vmCardValue">–</p>
+          <p class="kpi-sub" id="vmCardBadges"></p>
+          <p class="kpi-more">View details &rarr;</p>
+        </a>
+      </div>
+      <div class="section-block" id="blockageSection">
+        <h2 class="section-title">ITC Blockage – Top 20 Vendors</h2>
+        <div class="controls">
+          <div class="control">
+            <span class="control-label">Period basis</span>
+            <div class="seg" id="basisToggle">
+              <button data-value="invoice" class="on">Invoice date month</button>
+              <button data-value="return">PR return period month</button>
+            </div>
+          </div>
+          <div class="control">
+            <span class="control-label">View</span>
+            <div class="seg" id="viewToggle">
+              <button data-value="chart" class="on">Chart</button>
+              <button data-value="table">Table</button>
+            </div>
+          </div>
+          <div class="legend-buckets" id="bucketLegend"></div>
+        </div>
+
+        <div class="kpi-grid kpi-grid-4" id="blkSummary"></div>
+
+        <div id="blkChartView">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Pareto – Blocked ITC by Vendor (PAN)</h2>
+              <span class="hint">Click a vendor to see its invoices</span>
+            </div>
+            <div class="pareto" id="pareto"></div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head">
+              <h2 id="heatTitle">Vendor Ageing Heatmap</h2>
+              <span class="hint rag-key">Blocked ITC (₹ L) <i class="rag-scale"></i> <span>Low</span><span>→</span><span>High</span></span>
+            </div>
+            <div class="table-scroll"><table class="heatmap" id="heatmap"></table></div>
+          </div>
+        </div>
+
+        <div id="blkTableView" hidden>
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Top 20 Vendors – Blocked ITC (₹ L)</h2>
+              <span class="hint">Click a column to sort · click a row to see its invoices</span>
+            </div>
+            <div class="table-scroll"><table class="table sortable" id="blkTable"></table></div>
+          </div>
+        </div>
+
+        <div class="panel ai-panel" id="aiPanel">
+          <div class="panel-head">
+            <h2><span class="ai-spark">&#10022;</span> AI Overview</h2>
+            <button class="btn-download" id="mailToggle">&#9993; Draft vendor email</button>
+          </div>
+          <div class="ai-body">
+            <p class="ai-narrative" id="aiNarrative"></p>
+            <div class="ai-recovery" id="aiRecovery"></div>
+          </div>
+
+          <!-- Vendor email composer (opens inside this panel) -->
+          <div class="composer" id="composer" hidden>
+            <div class="composer-head">
+              <h3>Draft vendor email</h3>
+              <span class="hint">Changing a selection rewrites the draft</span>
+            </div>
+            <div class="composer-filters">
+              <label>Vendor<select id="mailVendor"></select></label>
+              <label>Blocking reason<select id="mailReason"></select></label>
+              <label>Ageing<select id="mailAge"></select></label>
+              <label>Vendor email<input type="email" id="mailTo" placeholder="accounts@vendor.com" /></label>
+            </div>
+            <label class="composer-field">Subject<input type="text" id="mailSubject" /></label>
+            <label class="composer-field">Message<textarea id="mailBody" rows="16"></textarea></label>
+            <p class="composer-annex" id="mailAnnex"></p>
+            <div class="composer-actions">
+              <button class="btn-download" id="mailEml" title="Opens in Outlook / Mail as a draft with the annexure attached">&#8681; Download email (.eml, annexure attached)</button>
+              <button class="btn-outline" id="mailTxt">&#8681; Draft (.txt)</button>
+              <button class="btn-outline" id="mailCsv">&#8681; Annexure (.csv)</button>
+              <button class="btn-outline" id="mailCopy">Copy text</button>
+              <span class="composer-msg" id="mailMsg"></span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="section-block" id="reconSection">
+        <h2 class="section-title">Credits &amp; Reconciliation – GSTR-2B vs PR</h2>
+        <div class="controls">
+          <div class="control">
+            <span class="control-label">View</span>
+            <div class="seg" id="reconViewToggle">
+              <button data-value="chart" class="on">Chart</button>
+              <button data-value="table">Table</button>
+            </div>
+          </div>
+          <div class="legend-buckets" id="reconLegend"></div>
+        </div>
+        <div class="kpi-grid kpi-grid-4" id="reconSummary"></div>
+        <div id="reconChartView">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>PR ITC vs 2B ITC by Match Bucket (₹ Cr)</h2>
+              <span class="hint">Click a bar to see vendors</span>
+            </div>
+            <div class="recon-chart" id="reconChart"></div>
+          </div>
+        </div>
+        <div id="reconTableView" hidden>
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Match Buckets – PR vs 2B ITC (₹ Cr)</h2>
+              <span class="hint">Click a row to see vendors</span>
+            </div>
+            <div class="table-scroll"><table class="table" id="reconTable"></table></div>
+          </div>
+        </div>
+        <div class="panel ai-panel" id="reconAi">
+          <div class="panel-head">
+            <h2><span class="ai-spark">&#10022;</span> AI Overview</h2>
+          </div>
+          <div class="ai-body">
+            <p class="ai-narrative" id="reconNarrative"></p>
+            <div class="ai-recovery" id="reconClaim"></div>
+          </div>
+        </div>
+      </div>
+      <div class="section-block" id="txnSection">
+        <h2 class="section-title">Transaction Categories in PR</h2>
+        <div class="controls">
+          <div class="control">
+            <span class="control-label">Period</span>
+            <div class="seg" id="txnModeToggle">
+              <button data-value="month" class="on">Monthly</button>
+              <button data-value="ytd">YTD (cumulative)</button>
+            </div>
+          </div>
+          <div class="control">
+            <span class="control-label">Month</span>
+            <select class="ctl-select" id="txnMonth"></select>
+          </div>
+          <div class="control">
+            <span class="control-label">Compare with</span>
+            <select class="ctl-select" id="txnCompare">
+              <option value="none">No comparison</option>
+              <option value="month">Previous month</option>
+              <option value="year">Previous year</option>
+            </select>
+          </div>
+          <div class="control">
+            <span class="control-label">View</span>
+            <div class="seg" id="txnViewToggle">
+              <button data-value="chart" class="on">Chart</button>
+              <button data-value="table">Table</button>
+            </div>
+          </div>
+          <div class="legend-buckets" id="txnLegend"></div>
+        </div>
+        <p class="hint txn-period" id="txnPeriod"></p>
+        <div class="kpi-grid kpi-grid-4" id="txnCards"></div>
+        <div id="txnChartView">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Taxable Value vs ITC / Tax Cost by Category (₹ Cr)</h2>
+              <span class="hint">Click a bar to see invoices</span>
+            </div>
+            <div class="recon-chart" id="txnChart"></div>
+          </div>
+        </div>
+        <div id="txnTableView" hidden>
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Categories – Taxable Value and ITC / Tax Cost (₹ Cr)</h2>
+              <span class="hint">Click a row to see invoices</span>
+            </div>
+            <div class="table-scroll"><table class="table" id="txnTable"></table></div>
+          </div>
+        </div>
+        <div class="panel ai-panel" id="txnAi">
+          <div class="panel-head">
+            <h2><span class="ai-spark">&#10022;</span> AI Overview</h2>
+          </div>
+          <div class="ai-body">
+            <p class="ai-narrative" id="txnNarrative"></p>
+            <div class="ai-recovery" id="txnGauge"></div>
+          </div>
+        </div>
+      </div>
+      <div class="section-block" id="compSection">
+        <h2 class="section-title">% ITC on Non-compliant Vendors</h2>
+        <div class="controls">
+          <div class="control">
+            <span class="control-label">View</span>
+            <div class="seg" id="compViewToggle">
+              <button data-value="chart" class="on">Chart</button>
+              <button data-value="table">Table</button>
+            </div>
+          </div>
+          <span class="hint">ITC by vendor GSTR-1 filing status · FY 2026-27 (Apr – Nov)</span>
+          <div class="legend-buckets" id="compLegend"></div>
+        </div>
+        <div class="kpi-grid kpi-grid-4" id="compCards"></div>
+        <div class="panel" id="compChartView">
+          <div class="panel-head">
+            <h2>ITC by Filing Status (₹ Cr) and Cumulative %</h2>
+            <span class="hint">Click a bar to see invoices</span>
+          </div>
+          <div class="recon-chart" id="compChart"></div>
+        </div>
+        <div class="panel" id="compTableView" hidden>
+          <div class="panel-head">
+            <h2>ITC by Filing Status</h2>
+            <span class="hint">Click a row to see invoices</span>
+          </div>
+          <div class="table-scroll"><table class="table" id="compTable"></table></div>
+        </div>
+        <div class="panel ai-panel" id="compAi">
+          <div class="panel-head">
+            <h2><span class="ai-spark">&#10022;</span> AI Overview</h2>
+          </div>
+          <div class="ai-body">
+            <p class="ai-narrative" id="compNarrative"></p>
+            <div class="ai-recovery" id="compGauge"></div>
+          </div>
+        </div>
+      </div>
+      <div class="section-block" id="vmSection">
+        <h2 class="section-title">Vendor Master – GSTIN Status Changes</h2>
+        <div class="controls">
+          <div class="control">
+            <span class="control-label">View</span>
+            <div class="seg" id="vmViewToggle">
+              <button data-value="chart" class="on">Chart</button>
+              <button data-value="table">Table</button>
+            </div>
+          </div>
+          <div class="control">
+            <span class="control-label">Track status</span>
+            <div class="seg" id="vmModeToggle">
+              <button data-value="month" class="on">Monthly (vs start of month)</button>
+              <button data-value="day">Daily (vs yesterday)</button>
+            </div>
+          </div>
+          <div class="control">
+            <span class="control-label">Changed vendors</span>
+            <button class="btn-outline vm-list-btn" id="vmListBtn" aria-controls="vmList" aria-expanded="false"></button>
+          </div>
+          <div class="legend-buckets" id="vmLegend"></div>
+        </div>
+        <p class="hint txn-period" id="vmPeriod"></p>
+        <div class="vm-list" id="vmList" hidden>
+          <div class="table-scroll"><table class="table" id="vmListTable"></table></div>
+        </div>
+        <div class="kpi-grid kpi-grid-4" id="vmCards"></div>
+        <div class="panel" id="vmChartView">
+          <div class="panel-head">
+            <h2>Vendors by GSTIN Status – Now vs Baseline</h2>
+            <span class="hint">Click a bar to see vendors</span>
+          </div>
+          <div class="recon-chart" id="vmChart"></div>
+        </div>
+        <div class="panel" id="vmTableView" hidden>
+          <div class="panel-head">
+            <h2>Vendors by GSTIN Status</h2>
+            <span class="hint">Click a row to see vendors</span>
+          </div>
+          <div class="table-scroll"><table class="table" id="vmTable"></table></div>
+        </div>
+        <div class="panel ai-panel" id="vmAi">
+          <div class="panel-head">
+            <h2><span class="ai-spark">&#10022;</span> AI Overview</h2>
+          </div>
+          <div class="ai-body">
+            <p class="ai-narrative" id="vmNarrative"></p>
+            <div class="ai-recovery" id="vmGauge"></div>
+          </div>
+        </div>
+      </div>
+      <div class="section-block" id="utilSection">
+        <h2 class="section-title">ITC Utilisation Ratio</h2>
+        <div class="controls">
+          <div class="control">
+            <span class="control-label">View</span>
+            <div class="seg" id="utilViewToggle">
+              <button data-value="chart" class="on">Chart</button>
+              <button data-value="table">Table</button>
+            </div>
+          </div>
+          <span class="hint">Available = opening + availed · FY 2026-27 (Apr – Nov)</span>
+          <div class="legend-buckets" id="utilLegend"></div>
+        </div>
+        <div class="kpi-grid kpi-grid-3" id="utilCards"></div>
+        <div class="panel" id="utilChartView">
+          <div class="panel-head">
+            <h2>ITC Available vs Utilised (₹ Cr) and Utilisation %</h2>
+            <span class="hint">Click a bar to see ledger entries</span>
+          </div>
+          <div class="recon-chart" id="utilChart"></div>
+        </div>
+        <div class="panel" id="utilTableView" hidden>
+          <div class="panel-head">
+            <h2>ITC Movement by Month</h2>
+            <span class="hint">Click an Available or Utilised value to see ledger entries</span>
+          </div>
+          <div class="table-scroll"><table class="table" id="utilTable"></table></div>
+        </div>
+        <div class="panel ai-panel" id="utilAi">
+          <div class="panel-head">
+            <h2><span class="ai-spark">&#10022;</span> AI Overview</h2>
+          </div>
+          <div class="ai-body">
+            <p class="ai-narrative" id="utilNarrative"></p>
+            <div class="ai-recovery" id="utilGauge"></div>
+          </div>
+        </div>
+      </div>
+      <div class="section-block" id="mvSection">
+        <h2 class="section-title">ITC Movement</h2>
+        <div class="controls">
+          <div class="control">
+            <span class="control-label">View</span>
+            <div class="seg" id="mvViewToggle">
+              <button data-value="chart" class="on">Chart</button>
+              <button data-value="table">Table</button>
+            </div>
+          </div>
+          <div class="control">
+            <span class="control-label">From</span>
+            <select class="ctl-select" id="mvFrom"></select>
+          </div>
+          <div class="control">
+            <span class="control-label">To</span>
+            <select class="ctl-select" id="mvTo"></select>
+          </div>
+          <div class="legend-buckets" id="mvLegend"></div>
+        </div>
+        <div class="kpi-grid kpi-grid-5" id="mvCards"></div>
+        <div class="panel" id="mvChartView">
+          <div class="panel-head">
+            <h2>Opening vs Closing ITC by Month (₹ Cr)</h2>
+            <span class="hint">Click a bar to see ledger entries</span>
+          </div>
+          <div class="recon-chart" id="mvChart"></div>
+        </div>
+        <div class="panel" id="mvTableView" hidden>
+          <div class="panel-head">
+            <h2>ITC Movement by Month</h2>
+            <span class="hint">Click a value to see ledger entries</span>
+          </div>
+          <div class="table-scroll"><table class="table" id="mvTable"></table></div>
+        </div>
+        <div class="panel" id="mvWaterfallPanel">
+          <div class="panel-head">
+            <h2 id="mvWfTitle">ITC Movement Waterfall</h2>
+            <span class="hint">Opening + Availed − Utilised = Closing · click a bar to see entries</span>
+          </div>
+          <div class="recon-chart" id="mvWaterfall"></div>
+        </div>
+        <div class="panel" id="mvMonthlyPanel">
+          <div class="panel-head">
+            <button class="btn-outline vm-list-btn" id="mvMonthlyBtn" aria-controls="mvMonthly" aria-expanded="false"></button>
+            <span class="hint">Changes with the From / To filters</span>
+          </div>
+          <div class="vm-list" id="mvMonthly" hidden>
+            <div class="table-scroll"><table class="table" id="mvMonthlyTable"></table></div>
+          </div>
+        </div>
+        <div class="panel ai-panel" id="mvAi">
+          <div class="panel-head">
+            <h2><span class="ai-spark">&#10022;</span> AI Overview</h2>
+          </div>
+          <div class="ai-body">
+            <p class="ai-narrative" id="mvNarrative"></p>
+            <div class="ai-recovery" id="mvGauge"></div>
+          </div>
+        </div>
+      </div>
+      <div class="section-block" id="rcmSection">
+        <h2 class="section-title">RCM Paid vs Claimed</h2>
+        <div class="controls">
+          <div class="control">
+            <span class="control-label">View</span>
+            <div class="seg" id="rcmViewToggle">
+              <button data-value="chart" class="on">Chart</button>
+              <button data-value="table">Table</button>
+            </div>
+          </div>
+          <span class="hint">RCM paid in cash vs claimed as ITC in GSTR-3B · FY 2026-27 (Apr – Nov)</span>
+          <div class="legend-buckets" id="rcmLegend"></div>
+        </div>
+        <div class="kpi-grid kpi-grid-4" id="rcmCards"></div>
+        <div class="panel" id="rcmChartView">
+          <div class="panel-head">
+            <h2>RCM Paid vs ITC Claimed (₹ L) and Variance</h2>
+            <span class="hint">Click a bar to see entries</span>
+          </div>
+          <div class="recon-chart" id="rcmChart"></div>
+        </div>
+        <div class="panel" id="rcmTableView" hidden>
+          <div class="panel-head">
+            <h2>RCM Paid vs Claimed by Month</h2>
+            <span class="hint">Click a Paid or Claimed value to see entries</span>
+          </div>
+          <div class="table-scroll"><table class="table" id="rcmTable"></table></div>
+        </div>
+        <div class="panel ai-panel" id="rcmAi">
+          <div class="panel-head">
+            <h2><span class="ai-spark">&#10022;</span> AI Overview</h2>
+          </div>
+          <div class="ai-body">
+            <p class="ai-narrative" id="rcmNarrative"></p>
+            <div class="ai-recovery" id="rcmGauge"></div>
+          </div>
+        </div>
+      </div>
+  </div>
+
+  <!-- KIGS drill-down popups (open on top of the KPI popup) -->
+  <!-- ITC movement popup -->
+  <div class="modal" id="mvModal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mvTitle">
+      <div class="panel-head">
+        <h2 id="mvTitle"></h2>
+        <div class="modal-actions">
+          <button class="btn-download" id="mvDownload" title="Download the entries shown as a CSV file">&#8681; Download CSV</button>
+          <button class="btn-close" id="mvClose" aria-label="Close">&times;</button>
+        </div>
+      </div>
+      <div class="comp-filters">
+        <label class="drill-age">Category <select class="ctl-select" id="mvFHead"></select></label>
+        <div class="txn-status-summary" id="mvFStatus"></div>
+      </div>
+      <div class="modal-scroll"><table class="table" id="mvModalTable"></table></div>
+    </div>
+  </div>
+
+  <!-- RCM popup -->
+  <div class="modal" id="rcmModal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="rcmTitle">
+      <div class="panel-head">
+        <h2 id="rcmTitle"></h2>
+        <div class="modal-actions">
+          <button class="btn-download" id="rcmDownload" title="Download the entries shown as a CSV file">&#8681; Download CSV</button>
+          <button class="btn-close" id="rcmClose" aria-label="Close">&times;</button>
+        </div>
+      </div>
+      <div class="comp-filters">
+        <label class="drill-age">RCM category <select class="ctl-select" id="rcmFCat"></select></label>
+        <div class="txn-status-summary" id="rcmFStatus"></div>
+      </div>
+      <div class="modal-scroll"><table class="table" id="rcmModalTable"></table></div>
+    </div>
+  </div>
+
+  <!-- ITC utilisation popup -->
+  <div class="modal" id="utilModal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="utilTitle">
+      <div class="panel-head">
+        <h2 id="utilTitle"></h2>
+        <div class="modal-actions">
+          <button class="btn-download" id="utilDownload" title="Download the entries shown as a CSV file">&#8681; Download CSV</button>
+          <button class="btn-close" id="utilClose" aria-label="Close">&times;</button>
+        </div>
+      </div>
+      <div class="comp-filters">
+        <label class="drill-age">Category <select class="ctl-select" id="utilFHead"></select></label>
+        <div class="txn-status-summary" id="utilFStatus"></div>
+      </div>
+      <div class="modal-scroll"><table class="table" id="utilModalTable"></table></div>
+    </div>
+  </div>
+
+  <!-- Vendor GSTIN status popup -->
+  <div class="modal" id="vmModal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="vmTitle">
+      <div class="panel-head">
+        <h2 id="vmTitle"></h2>
+        <div class="modal-actions">
+          <button class="btn-download" id="vmDownload" title="Download the vendors shown as a CSV file">&#8681; Download CSV</button>
+          <button class="btn-close" id="vmClose" aria-label="Close">&times;</button>
+        </div>
+      </div>
+      <div class="comp-filters">
+        <label class="drill-age">Baseline status <select class="ctl-select" id="vmFBase"></select></label>
+        <label class="drill-age">Current status <select class="ctl-select" id="vmFCur"></select></label>
+        <label class="drill-age">Vendor <select class="ctl-select" id="vmFVendor"></select></label>
+      </div>
+      <div class="modal-scroll"><table class="table" id="vmModalTable"></table></div>
+    </div>
+  </div>
+
+  <!-- Vendor compliance popup -->
+  <div class="modal" id="compModal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="compTitle">
+      <div class="panel-head">
+        <h2 id="compTitle"></h2>
+        <div class="modal-actions">
+          <button class="btn-download" id="compDownload" title="Download the invoices shown as a CSV file">&#8681; Download CSV</button>
+          <button class="btn-close" id="compClose" aria-label="Close">&times;</button>
+        </div>
+      </div>
+      <div class="comp-filters">
+        <label class="drill-age">Filing period <select class="ctl-select" id="compFPeriod"></select></label>
+        <label class="drill-age">Vendor <select class="ctl-select" id="compFVendor"></select></label>
+        <div class="txn-status-summary" id="compFStatus"></div>
+      </div>
+      <div class="modal-scroll"><table class="table" id="compModalTable"></table></div>
+    </div>
+  </div>
+
+  <!-- Transaction category popup -->
+  <div class="modal" id="txnModal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="txnTitle">
+      <div class="panel-head">
+        <h2 id="txnTitle"></h2>
+        <div class="modal-actions">
+          <button class="btn-download" id="txnDownload" title="Download the invoices shown as a CSV file">&#8681; Download CSV</button>
+          <button class="btn-close" id="txnClose" aria-label="Close">&times;</button>
+        </div>
+      </div>
+      <div class="txn-status-summary" id="txnStatusSummary"></div>
+      <div class="modal-scroll"><table class="table" id="txnModalTable"></table></div>
+    </div>
+  </div>
+
+  <!-- Reconciliation popup (opened from the clustered bar chart or table) -->
+  <div class="modal" id="reconModal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="reconTitle">
+      <div class="panel-head">
+        <h2 id="reconTitle"></h2>
+        <div class="modal-actions">
+          <button class="btn-download" id="reconDownload" title="Download the rows shown as a CSV file">&#8681; Download CSV</button>
+          <button class="btn-close" id="reconClose" aria-label="Close">&times;</button>
+        </div>
+      </div>
+      <div class="recon-nav" id="reconNav"></div>
+      <div id="reconSubView" hidden>
+        <div class="legend-buckets recon-sub-legend" id="reconSubLegend"></div>
+        <div class="recon-chart" id="reconSubChart"></div>
+        <div class="table-scroll"><table class="table" id="reconSubTable"></table></div>
+      </div>
+      <div id="reconInvView">
+        <div class="table-scroll"><table class="table" id="reconModalTable"></table></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Invoice drill-down popup (opened from the Pareto chart, heatmap or table) -->
+  <div class="modal" id="drillModal" hidden>
+    <div class="modal-box" id="drill" role="dialog" aria-modal="true" aria-labelledby="drillTitle">
+      <div class="panel-head">
+        <h2 id="drillTitle"></h2>
+        <div class="modal-actions">
+          <button class="btn-outline" id="drillMail" title="Draft an email to this vendor">&#9993; Draft email</button>
+          <button class="btn-download" id="drillDownload" title="Download the invoices shown as a CSV file">&#8681; Download CSV</button>
+          <button class="btn-close" id="drillClose" aria-label="Close">&times;</button>
+        </div>
+      </div>
+      <div class="drill-scope" id="drillScope"></div>
+      <div class="drill-filters">
+        <label class="drill-age">Age
+          <select id="drillAge">
+            <option value="">All ages</option>
+            <option value="b1">0–30d</option>
+            <option value="b2">31–60d</option>
+            <option value="b3">61–90d</option>
+            <option value="b4">91–180d</option>
+            <option value="b5">180d+</option>
+          </select>
+        </label>
+        <div class="chips" id="reasonChips"></div>
+      </div>
+      <div class="table-scroll modal-scroll"><table class="table" id="drillTable"></table></div>
+    </div>
+  </div>
+
+
+  <script src="ktdh/blockage.js"></script>
+  <script src="ktdh/recon.js"></script>
+  <script src="ktdh/txn.js"></script>
+  <script src="ktdh/compliance.js"></script>
+  <script src="ktdh/vendorstatus.js"></script>
+  <script src="ktdh/utilisation.js"></script>
+  <script src="ktdh/movement.js"></script>
+  <script src="ktdh/rcm.js"></script>
+  <script>
+    // Clicking a KPI card opens the popup.
+    //  - KIGS cards (data-kigs): the full KIGS section moves into the popup – same chart, table,
+    //    filters, drill-down popups and AI overview – shown as chart on top, table below.
+    //  - KTDH cards with a module (ktdh/*.js) register KTDH_DETAILS[cardId] = { render(el) }:
+    //    the module draws its own chart, filters and table into the popup.
+    //  - Other cards: chart and table placeholders until their module is added.
+    window.KTDH_DETAILS = window.KTDH_DETAILS || {};
+    (() => {
+      const $ = id => document.getElementById(id), modal = $("ktdhModal");
+      const SECTION = { blockage: "blockageSection", recon: "reconSection", txn: "txnSection", comp: "compSection",
+        vm: "vmSection", util: "utilSection", mv: "mvSection", rcm: "rcmSection" };
+      const VALUE = { blockage: "blkCardValue", recon: "reconCardValue", txn: "txnCardValue", comp: "compCardValue",
+        vm: "vmCardValue", util: "utilCardValue", mv: "mvCardValue", rcm: "rcmCardValue" };
+      let lastCard = null, current = null;
+
+      // card headline values come from the KIGS modules
+      function syncCards() {
+        document.querySelectorAll(".ktdh-card[data-kigs]").forEach(c => {
+          const v = $(VALUE[c.dataset.kigs]); if (!v) return;
+          const m = c.dataset.kigs === "vm" && v.textContent.match(/(\d+)\D+(\d+)/);
+          if (m) {   // "11 of 120 vendors this month" → 11/120 vendors changed
+            c.querySelector(".kpi-value").innerHTML = `${m[1]}/${m[2]} <span class="kpi-unit">vendors changed</span>`;
+            c.querySelector(".kpi-sub").textContent = "GSTIN status changed this month";
+          } else c.querySelector(".kpi-value").textContent = v.textContent.trim();
+        });
+      }
+
+      function open(card) {
+        lastCard = card;
+        const label = card.querySelector(".kpi-label").cloneNode(true);
+        label.querySelectorAll(".ktdh-src").forEach(x => x.remove());
+        $("ktdhModalTitle").textContent = label.textContent.trim();
+        const key = card.dataset.kigs;
+        const d = KTDH_DETAILS[card.id] || {};
+        $("ktdhModalPlaceholder").hidden = !!key || !!d.render;
+        $("ktdhModalSection").innerHTML = "";
+        if (key) {
+          current = $(SECTION[key]);
+          $("ktdhModalSection").appendChild(current);
+          document.dispatchEvent(new CustomEvent("filterschange"));   // redraw with animation
+        } else if (d.render) {
+          const el = document.createElement("div"); el.className = "ktdh-detail";
+          $("ktdhModalSection").appendChild(el); d.render(el);
+        } else {
+          $("ktdhModalChart").innerHTML = d.chart || `<div class="ktdh-placeholder">Chart – details to come</div>`;
+          $("ktdhModalTable").innerHTML = d.table ||
+            `<thead><tr><th>Column 1</th><th>Column 2</th><th>Column 3</th></tr></thead>
+             <tbody><tr><td colspan="3" class="ktdh-empty">Table – details to come</td></tr></tbody>`;
+        }
+        modal.querySelector(".modal-scroll").scrollTop = 0;
+        modal.hidden = false; document.body.classList.add("modal-open");
+        $("ktdhModalClose").focus();
+      }
+      function close() {
+        modal.hidden = true; document.body.classList.remove("modal-open");
+        if (current) { $("kigsStore").appendChild(current); current = null; }
+        $("ktdhModalSection").innerHTML = "";
+        if (lastCard) lastCard.focus();
+      }
+      const otherPopupOpen = () => [...document.querySelectorAll(".modal")].some(m => m !== modal && !m.hidden);
+
+      document.querySelector(".ktdh-main").addEventListener("click", e => { const c = e.target.closest(".ktdh-card"); if (c) open(c); });
+      document.querySelector(".ktdh-main").addEventListener("keydown", e => {
+        const c = e.target.closest(".ktdh-card"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(c); }
+      });
+      $("ktdhModalClose").addEventListener("click", close);
+      modal.addEventListener("click", e => { if (e.target === modal) close(); });
+      // Esc closes a drill-down popup first (handled by its module), then this popup
+      document.addEventListener("keydown", e => { if (e.key === "Escape" && !modal.hidden && !otherPopupOpen()) close(); }, true);
+      // a drill-down popup closing must not unlock page scroll while this popup is still open
+      new MutationObserver(() => { if (!modal.hidden && !document.body.classList.contains("modal-open")) document.body.classList.add("modal-open"); })
+        .observe(document.body, { attributes: true, attributeFilter: ["class"] });
+      document.addEventListener("filterschange", () => setTimeout(syncCards));
+      syncCards();
+    })();
+  </script>
+  <script>
+    // ---------- topbar filters ----------
+    // Entities  – every KPI (KTDH modules read it directly; KIGS modules get the entity's GSTIN)
+    // Jurisdiction – a state maps to the entity registered there and sets Entities; Central = all
+    // Tax type  – shows only the cards for that tax (cross-tax cards stay)
+    // Period    – pre-selects that quarter / month when a filing compliance or advance tax popup opens
+    (() => {
+      const $ = id => document.getElementById(id);
+      const ENTITY_STATE = { E1: "MH", E2: "KA", E3: "DL" };
+      const GSTIN = { E1: "27AABCX1234F1Z5", E2: "29AABCX1234F1Z1", E3: "07AABCX1234F1Z9" };
+      function syncGstin() {
+        const g = GSTIN[$("entityFilter").value] || "all";
+        if ($("gstinFilter").value !== g) { $("gstinFilter").value = g; document.dispatchEvent(new CustomEvent("filterschange")); }
+      }
+      $("entityFilter").addEventListener("change", () => {
+        const st = ENTITY_STATE[$("entityFilter").value], j = $("jurisdictionFilter");
+        if (j.value !== "all" && j.value !== "central" && j.value !== st) j.value = "all";
+        syncGstin();
+      });
+      $("jurisdictionFilter").addEventListener("change", e => {
+        const ent = Object.keys(ENTITY_STATE).find(k => ENTITY_STATE[k] === e.target.value) || "all";
+        if ($("entityFilter").value !== ent) { $("entityFilter").value = ent; $("entityFilter").dispatchEvent(new Event("change")); }
+      });
+      function applyTax() {
+        const t = $("taxTypeFilter").value;
+        document.querySelectorAll(".ktdh-section").forEach(sec => {
+          let shown = 0;
+          sec.querySelectorAll(".ktdh-card").forEach(c => { const ok = t === "all" || c.dataset.tax === "all" || c.dataset.tax === t; c.hidden = !ok; shown += ok; });
+          let note = sec.querySelector(".ktdh-none");
+          if (!note) { note = document.createElement("p"); note.className = "ktdh-none hint"; sec.appendChild(note); }
+          note.textContent = shown ? "" : `No KPIs in this section for ${$("taxTypeFilter").selectedOptions[0].text}.`;
+          note.hidden = !!shown;
+        });
+      }
+      $("taxTypeFilter").addEventListener("change", applyTax);
+      // Period → { view, index } used by the filing compliance and advance tax popups
+      window.KTDH_PERIOD = () => {
+        const v = $("periodFilter").value, q = v.match(/^Q(\d)/), m = v.match(/^(Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|Jan|Feb|Mar) /);
+        if (q) return { view: "quarter", index: +q[1] - 1 };
+        if (m) return { view: "month", index: ["Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar"].indexOf(m[1]) };
+        return null;
+      };
+      applyTax();
+    })();
+  </script>
+
+  <!-- KTDH KPI modules -->
+  <script src="ktdh/ai.js"></script>
+  <script src="ktdh/view.js"></script>
+  <script src="ktdh/filingcompliance.js"></script>
+  <script src="ktdh/gstfiling.js"></script>
+  <script src="ktdh/tdsfiling.js"></script>
+  <script src="ktdh/itfiling.js"></script>
+  <script src="ktdh/tpfiling.js"></script>
+  <script src="ktdh/advancetax.js"></script>
+  <script src="ktdh/refunds.js"></script>
+  <script src="ktdh/litigation.js"></script>
+  <script src="ktdh/netexposure.js"></script>
+  <script>
+    KTDH_NetExposure({ card: "riskCard2", tax: "GST", taxType: "Indirect Tax", law: "GST", hbar: true });
+    KTDH_NetExposure({ card: "riskCard3", tax: "TDS", taxType: "Direct Tax", law: "TDS", area: true });
+    KTDH_NetExposure({ card: "riskCard4", tax: "Income Tax", taxType: "Direct Tax", law: "Income Tax", stacked: true });
+    KTDH_NetExposure({ card: "riskCard5", tax: "TP", taxType: "Direct Tax", law: "TP", tpIssue: true });
+  </script>
+  <script src="ktdh/ppr.js"></script>
+  <script>
+    // account menu: switch role / sign out
+    (() => {
+      const btn = document.getElementById("accountBtn"), menu = document.getElementById("accountMenu");
+      document.getElementById("amUser").textContent = sessionStorage.getItem("utpUser") || "User";
+      document.getElementById("amRole").textContent = sessionStorage.getItem("utpRoleName") || "";
+      const set = open => { menu.hidden = !open; btn.setAttribute("aria-expanded", open); };
+      btn.addEventListener("click", e => { e.stopPropagation(); set(menu.hidden); });
+      document.addEventListener("click", e => { if (!menu.contains(e.target)) set(false); });
+      document.addEventListener("keydown", e => { if (e.key === "Escape") set(false); });
+      document.getElementById("signOutBtn").addEventListener("click", () => { sessionStorage.clear(); location.replace("auth/login.html"); });
+    })();
+  </script>
+</body>
+</html>
